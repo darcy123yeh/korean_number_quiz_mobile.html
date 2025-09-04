@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>韓文數字聽力練習</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
+    input, select, button { padding: 8px; font-size: 18px; margin: 5px; }
+    #feedback { margin-top: 20px; font-size: 20px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>🇰🇷 韓文數字聽力練習</h1>
+  <p>選擇範圍，聽韓文語音，輸入正確數字：</p>
+
+  <!-- 範圍選擇 -->
+  <label for="range">數字範圍：</label>
+  <select id="range" onchange="newQuestion()">
+    <option value="1-20">1–20</option>
+    <option value="1-99" selected>1–99</option>
+    <option value="100-999">100–999</option>
+    <option value="1000-9999">1,000–9,999</option>
+    <option value="10000-99999">10,000–99,999</option>
+    <option value="1-99999">1–99,999</option>
+  </select><br>
+
+  <button onclick="playCurrent()">🔊 播放</button><br>
+
+  <input type="number" id="answer" placeholder="輸入數字">
+  <button onclick="checkAnswer()">提交</button>
+
+  <div id="feedback"></div>
+
+  <script>
+    let currentNumber = 0;
+
+    function getRange() {
+      const rangeValue = document.getElementById("range").value;
+      const [min, max] = rangeValue.split('-').map(Number);
+      return { min, max };
+    }
+
+    // 隨機出題
+    function newQuestion() {
+      const { min, max } = getRange();
+      currentNumber = Math.floor(Math.random() * (max - min + 1)) + min;
+
+      // 清除輸入和提示
+      document.getElementById("answer").value = "";
+      document.getElementById("feedback").innerText = "";
+
+      // 自動播放新題
+      playCurrent();
+    }
+
+    // 播放目前的語音
+    function playCurrent() {
+      if (!currentNumber) return; // 確保 currentNumber 存在
+
+      const utterance = new SpeechSynthesisUtterance(currentNumber.toString());
+      utterance.lang = 'ko-KR';
+      speechSynthesis.cancel(); // 停掉之前的播放
+      speechSynthesis.speak(utterance);
+
+      document.getElementById("answer").focus();
+    }
+
+    // 檢查答案
+    function checkAnswer() {
+      const userAnswer = parseInt(document.getElementById("answer").value);
+      const feedback = document.getElementById("feedback");
+
+      if (isNaN(userAnswer)) {
+        feedback.style.color = "orange";
+        feedback.innerText = "⚠️ 請輸入數字";
+        return;
+      }
+
+      if (userAnswer === currentNumber) {
+        feedback.style.color = "green";
+        feedback.innerText = `✅ 正確！答案是 ${currentNumber}`;
+      } else {
+        feedback.style.color = "red";
+        feedback.innerText = `❌ 錯誤，正確答案是 ${currentNumber}`;
+      }
+
+      // 換下一題
+      setTimeout(newQuestion, 1500);
+    }
+
+    // Enter 鍵提交
+    document.getElementById("answer").addEventListener("keydown", function(event) {
+      if (event.key === "Enter") {
+        checkAnswer();
+      }
+    });
+
+    // 頁面載入自動出第一題
+    window.onload = newQuestion;
+  </script>
+</body>
+</html>
